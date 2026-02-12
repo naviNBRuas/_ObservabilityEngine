@@ -1,0 +1,336 @@
+# Alert Fatigue Reducer Configuration
+
+reducer:
+  enabled: true
+  
+  # Server configuration
+  server:
+    port: 8080
+    host: "0.0.0.0"
+
+# Alert ingestion sources
+ingestion:
+  sources:
+    # Prometheus AlertManager
+    - type: prometheus
+      url: "http://prometheus:9090"
+      poll_interval: 30s
+    
+    # Webhook receiver
+    - type: webhook
+      port: 8080
+      path: "/alerts"
+      auth:
+        enabled: false
+        # token: "${WEBHOOK_TOKEN}"
+    
+    # Grafana
+    - type: grafana
+      url: "http://grafana:3000"
+      api_key: "${GRAFANA_API_KEY}"
+  
+  # Buffer configuration
+  buffer_size: 10000
+  batch_size: 100
+  flush_interval: 5s
+
+# Deduplication configuration
+deduplication:
+  enabled: true
+  window: 5m
+  
+  # Similarity threshold (0.0-1.0)
+  similarity_threshold: 0.9
+  
+  # Fields used for deduplication fingerprint
+  fingerprint_fields:
+    - alertname
+    - service
+    - severity
+    - instance
+  
+  # Strategy: exact, fuzzy, semantic
+  strategy: "fuzzy"
+
+# Alert correlation
+correlation:
+  enabled: true
+  window: 10m
+  max_group_size: 20
+  
+  # Correlation strategies
+  strategies:
+    - name: "service_correlation"
+      type: "service"
+      enabled: true
+      max_distance: 2  # Service dependency graph hops
+      weight: 0.4
+    
+    - name: "time_correlation"
+      type: "temporal"
+      enabled: true
+      time_window: 5m
+      weight: 0.3
+    
+    - name: "metric_correlation"
+      type: "metric"
+      enabled: true
+      correlation_threshold: 0.8
+      weight: 0.3
+  
+  # Root cause analysis
+  root_cause_detection: true
+
+# Anomaly detection
+anomaly_detection:
+  enabled: true
+  
+  # Learning configuration
+  learning:
+    baseline_period: 7d
+    update_interval: 1h
+    min_data_points: 100
+    seasonality_detection: true
+  
+  # Detection algorithms
+  algorithms:
+    - name: "statistical"
+      enabled: true
+      method: "z_score"  # z_score, iqr, mad
+      threshold: 3.0
+      weight: 0.3
+    
+    - name: "isolation_forest"
+      enabled: true
+      contamination: 0.1
+      weight: 0.3
+    
+    - name: "lstm"
+      enabled: false
+      model_path: "/models/lstm_anomaly.h5"
+      weight: 0.4
+  
+  # Only alert on true anomalies
+  require_anomaly: false
+
+# Priority scoring
+priority:
+  enabled: true
+  
+  # Scoring factors and weights
+  factors:
+    severity_weight: 0.3
+    business_impact_weight: 0.3
+    frequency_weight: 0.2
+    duration_weight: 0.1
+    user_impact_weight: 0.1
+  
+  # Severity mapping
+  severity_scores:
+    critical: 10
+    high: 8
+    warning: 5
+    info: 2
+  
+  # Business impact mapping
+  business_impact:
+    payment_service: 10
+    auth_service: 9
+    api_gateway: 8
+    user_service: 7
+    cache: 5
+    monitoring: 3
+  
+  # Recency boost
+  recency_factor: 0.1
+
+# Intelligent routing
+routing:
+  default_destination: "on-call"
+  
+  # Routing rules (evaluated in order)
+  rules:
+    # Critical payments always to payments team
+    - name: "critical_payments"
+      match:
+        severity: "critical"
+        service: "payment*"
+      destination: "payments-team"
+      escalate_after: 5m
+      priority: 1
+    
+    # Database issues to DBA team
+    - name: "database_issues"
+      match:
+        service: "database"
+      destination: "dba-team"
+      priority: 2
+    
+    # Security alerts
+    - name: "security"
+      match:
+        tags: ["security"]
+      destination: "security-team"
+      escalate_after: 15m
+      priority: 1
+    
+    # Warnings to Slack
+    - name: "warnings"
+      match:
+        severity: "warning"
+      destination: "slack-ops"
+      priority: 3
+  
+  # Escalation
+  escalation:
+    enabled: true
+    levels:
+      - destination: "on-call"
+        timeout: 10m
+      - destination: "on-call-manager"
+        timeout: 20m
+      - destination: "incident-response"
+
+# Alert suppression
+suppression:
+  # Maintenance windows
+  maintenance_windows:
+    - name: "weekly_maintenance"
+      schedule: "0 2 * * 0"  # Sunday 2 AM
+      duration: 2h
+      suppress_all: false
+      suppress_services:
+        - "backup-service"
+        - "batch-jobs"
+    
+    - name: "deployment_window"
+      schedule: "0 10 * * 1-5"  # Weekdays 10 AM
+      duration: 1h
+      suppress_services:
+        - "api-gateway"
+  
+  # Suppress known issues
+  known_issues:
+    - alertname: "DiskSpaceWarning"
+      service: "log-archive"
+      reason: "Expected, being addressed"
+      expires: "2026-02-01T00:00:00Z"
+    
+    - alertname: "HighMemoryUsage"
+      service: "cache"
+      reason: "Normal operation"
+      expires: "2026-03-01T00:00:00Z"
+  
+  # Rate limiting
+  rate_limiting:
+    enabled: true
+    max_alerts_per_service: 10
+    window: 5m
+    action: "aggregate"  # aggregate or drop
+
+# Enrichment
+enrichment:
+  enabled: true
+  
+  # Add context to alerts
+  context:
+    - type: "runbook"
+      source: "wiki"
+      url_template: "https://wiki.example.com/runbooks/{alertname}"
+    
+    - type: "dashboard"
+      source: "grafana"
+      url_template: "https://grafana.example.com/d/{service}-dashboard"
+    
+    - type: "logs"
+      source: "elasticsearch"
+      url_template: "https://kibana.example.com/logs?service={service}"
+  
+  # Service metadata
+  service_metadata:
+    enabled: true
+    source: "service_catalog"
+    fields:
+      - owner
+      - slack_channel
+      - documentation
+      - sla
+
+# Feedback loop
+feedback:
+  enabled: true
+  
+  # Track engineer actions
+  track_acknowledgements: true
+  track_escalations: true
+  track_resolutions: true
+  track_false_positives: true
+  
+  # Storage
+  storage:
+    backend: "postgresql"
+    connection: "postgresql://localhost/alert_feedback"
+  
+  # Auto-tuning
+  auto_tune:
+    enabled: true
+    tune_interval: 24h
+    min_feedback_count: 10
+    
+    # What to tune
+    tune_thresholds: true
+    tune_routing: true
+    tune_suppression: true
+
+# Integrations
+integrations:
+  # PagerDuty
+  pagerduty:
+    enabled: false
+    api_key: "${PAGERDUTY_API_KEY}"
+    default_service: "default-service-key"
+  
+  # Slack
+  slack:
+    enabled: true
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    default_channel: "#ops-alerts"
+  
+  # Opsgenie
+  opsgenie:
+    enabled: false
+    api_key: "${OPSGENIE_API_KEY}"
+  
+  # Custom webhook
+  webhook:
+    enabled: false
+    url: "https://alerts.example.com/webhook"
+    headers:
+      Authorization: "Bearer ${WEBHOOK_TOKEN}"
+
+# Monitoring
+monitoring:
+  enabled: true
+  metrics_port: 9090
+  
+  # Metrics
+  metrics:
+    - "alerts_received_total"
+    - "alerts_deduplicated_total"
+    - "alerts_correlated_total"
+    - "alerts_suppressed_total"
+    - "alerts_sent_total"
+    - "processing_latency_seconds"
+
+# Logging
+logging:
+  level: info  # debug, info, warn, error
+  format: json
+  output: stdout
+  
+  # Audit logging
+  audit:
+    enabled: true
+    log_all_alerts: false
+    log_suppressed_alerts: true
+    log_routing_decisions: true

@@ -1,0 +1,39 @@
+# Build artifacts
+/bin/
+/build/
+/dist/
+*.o
+*.so
+*.dylib
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+/coverage/
+*.test
+*.out
+
+# Logs
+*.log
+
+# Configuration
+config.local.yaml
+*.env
+.env.local
+
+# Data
+/data/
+*.db
+
+# OS
+.DS_Store
+Thumbs.db

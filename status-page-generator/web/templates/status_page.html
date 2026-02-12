@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Page.Name}} Status</title>
+    <style>
+        :root {
+            --primary-color: {{.ThemeColor}};
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --status-operational: #28a745;
+            --status-degraded: #ffc107;
+            --status-outage: #dc3545;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .status-banner {
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .bg-operational { background-color: var(--status-operational); }
+        .bg-degraded { background-color: var(--status-degraded); color: #333; }
+        .bg-major_outage { background-color: var(--status-outage); }
+        .bg-partial_outage { background-color: var(--status-outage); }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .component-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .component-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        .component-item:last-child {
+            border-bottom: none;
+        }
+        .status-badge {
+            font-size: 0.85rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .text-operational { color: var(--status-operational); }
+        .text-degraded { color: var(--status-degraded); }
+        .text-major_outage { color: var(--status-outage); }
+        
+        h2 { margin-top: 0; }
+        .incident {
+            margin-bottom: 1rem;
+            border-left: 4px solid #ddd;
+            padding-left: 1rem;
+        }
+        .incident-date {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .incident-status {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 2px 6px;
+            background: #eee;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>{{.Page.Name}}</h1>
+            <p>{{.Page.Description}}</p>
+        </header>
+
+        <div class="status-banner bg-{{.Page.Status}}">
+            {{if eq .Page.Status "operational"}}
+                All Systems Operational
+            {{else if eq .Page.Status "degraded"}}
+                Degraded Performance
+            {{else}}
+                System Outage
+            {{end}}
+        </div>
+
+        {{if .Page.ActiveIncidents}}
+        <div class="card">
+            <h2>Active Incidents</h2>
+            {{range .Page.ActiveIncidents}}
+            <div class="incident">
+                <h3>{{.Name}}</h3>
+                <div class="incident-date">{{.CreatedAt.Format "Jan 02, 15:04 MST"}}</div>
+                <p><strong>Status:</strong> <span class="incident-status">{{.Status}}</span></p>
+                <p>{{.Description}}</p>
+                {{range .Updates}}
+                <div style="margin-top: 0.5rem; font-size: 0.9rem;">
+                    <strong>{{.Status}}</strong> - {{.Message}} <span style="color:#888">({{.CreatedAt.Format "15:04"}})</span>
+                </div>
+                {{end}}
+            </div>
+            {{end}}
+        </div>
+        {{end}}
+
+        <div class="card">
+            <h2>System Status</h2>
+            <ul class="component-list">
+                {{range .Page.Components}}
+                <li class="component-item">
+                    <span>{{.Name}}</span>
+                    <span class="status-badge text-{{.Status}}">{{.Status}}</span>
+                </li>
+                {{end}}
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Past Incidents</h2>
+            {{range .Page.RecentIncidents}}
+            <div class="incident">
+                <h4>{{.Name}}</h4>
+                <div class="incident-date">{{.CreatedAt.Format "Jan 02, 2006"}}</div>
+                <p>{{.Description}}</p>
+            </div>
+            {{else}}
+                <p>No incidents reported.</p>
+            {{end}}
+        </div>
+    </div>
+</body>
+</html>

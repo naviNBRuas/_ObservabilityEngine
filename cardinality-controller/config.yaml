@@ -1,0 +1,219 @@
+# Cardinality Controller Configuration
+
+controller:
+  enabled: true
+  check_interval: 60s
+  
+  # API server
+  server:
+    port: 8080
+    host: "0.0.0.0"
+
+# Cardinality tracking configuration
+tracking:
+  # Tracking window and retention
+  window: 1h
+  retention: 7d
+  
+  # Update frequency
+  update_interval: 30s
+  
+  # Storage backend for cardinality data
+  backend: prometheus  # prometheus, influxdb, custom
+  endpoint: "http://localhost:9090"
+  
+  # Query configuration
+  query_timeout: 30s
+  max_concurrent_queries: 10
+
+# Cardinality policies
+policies:
+  # Global limits
+  global_limit: 1000000
+  per_metric_limit: 10000
+  per_label_limit: 1000
+  
+  # Per-service limits
+  service_limits:
+    - service: "api-gateway"
+      limit: 50000
+    - service: "auth-service"
+      limit: 20000
+    - service: "payment-service"
+      limit: 30000
+  
+  # Per-namespace limits (Kubernetes)
+  namespace_limits:
+    - namespace: "production"
+      limit: 500000
+    - namespace: "staging"
+      limit: 100000
+
+# Mitigation strategies
+mitigation:
+  # Automatic mitigation
+  auto_mitigation: true
+  
+  # Strategies
+  strategies:
+    - name: "prune_high_cardinality_labels"
+      enabled: true
+      threshold: 1000  # Label values exceeding this count
+      action: "aggregate"  # drop, aggregate, sample
+      priority: 1
+    
+    - name: "sample_outliers"
+      enabled: true
+      threshold: 5000
+      sample_rate: 0.1
+      priority: 2
+    
+    - name: "drop_extreme_cardinality"
+      enabled: true
+      threshold: 10000
+      action: "drop"
+      priority: 3
+  
+  # Label-specific rules
+  label_rules:
+    # Aggregate user IDs into buckets
+    - label: "user_id"
+      action: "aggregate"
+      method: "hash_bucket"
+      buckets: 100
+      priority: 1
+    
+    # Drop request IDs (typically unnecessary)
+    - label: "request_id"
+      action: "drop"
+      priority: 1
+    
+    # Drop trace IDs (use tracing system instead)
+    - label: "trace_id"
+      action: "drop"
+      priority: 1
+    
+    # Aggregate dynamic endpoints
+    - label: "endpoint"
+      action: "aggregate"
+      method: "regex"
+      patterns:
+        - pattern: "^/api/users/\\d+$"
+          replacement: "/api/users/:id"
+        - pattern: "^/api/orders/[a-f0-9-]+$"
+          replacement: "/api/orders/:id"
+      priority: 2
+    
+    # Sample IP addresses
+    - label: "client_ip"
+      action: "aggregate"
+      method: "cidr"
+      cidr_mask: 24  # Group by /24 subnet
+      priority: 2
+  
+  # Metric-specific rules
+  metric_rules:
+    - pattern: "http_request_.*"
+      max_cardinality: 10000
+      mitigation: "aggregate"
+    
+    - pattern: "cache_.*"
+      max_cardinality: 5000
+      mitigation: "sample"
+      sample_rate: 0.2
+  
+  # Allowlist - metrics exempt from mitigation
+  allowlist:
+    - metric: "payment_transactions"
+      reason: "Business critical"
+    - metric: "security_events"
+      reason: "Compliance requirement"
+    - metric: "slo_.*"
+      reason: "SLO tracking"
+
+# Analysis configuration
+analysis:
+  # Top-N analysis
+  top_metrics_count: 20
+  top_labels_count: 10
+  
+  # Growth rate thresholds
+  growth_alert_threshold: 2.0  # 2x growth
+  
+  # Cost estimation
+  cost_per_series_per_month: 0.10  # USD
+
+# Alerting
+alerting:
+  enabled: true
+  
+  # Alert destinations
+  destinations:
+    - type: "webhook"
+      url: "https://alerts.example.com/webhook"
+    - type: "pagerduty"
+      service_key: "${PAGERDUTY_KEY}"
+  
+  # Alert rules
+  alerts:
+    - name: "high_cardinality_spike"
+      description: "Cardinality increased significantly"
+      threshold: 50000
+      window: 5m
+      severity: "warning"
+    
+    - name: "cardinality_limit_exceeded"
+      description: "Metric exceeded cardinality limit"
+      threshold: 100000
+      severity: "critical"
+    
+    - name: "rapid_growth"
+      description: "Cardinality growing rapidly"
+      growth_rate: 2.0  # 2x growth
+      window: 1h
+      severity: "warning"
+
+# Reporting
+reporting:
+  # Report generation
+  enabled: true
+  schedule: "0 0 * * *"  # Daily at midnight
+  
+  # Report types
+  reports:
+    - type: "cardinality_summary"
+      format: "json"
+      output: "/var/reports/cardinality-summary.json"
+    
+    - type: "top_contributors"
+      format: "html"
+      output: "/var/reports/top-contributors.html"
+    
+    - type: "cost_analysis"
+      format: "csv"
+      output: "/var/reports/cost-analysis.csv"
+
+# Monitoring
+monitoring:
+  enabled: true
+  metrics_port: 9090
+  
+  # Self-monitoring metrics
+  expose_metrics:
+    - "cardinality_total"
+    - "cardinality_by_metric"
+    - "cardinality_by_label"
+    - "mitigation_actions_total"
+    - "policy_violations_total"
+
+# Logging
+logging:
+  level: info  # debug, info, warn, error
+  format: json
+  output: stdout
+  
+  # Audit logging
+  audit:
+    enabled: true
+    log_policy_changes: true
+    log_mitigation_actions: true

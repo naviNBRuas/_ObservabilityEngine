@@ -1,0 +1,97 @@
+# Tracing Runtime Configuration
+
+tracing:
+  # Service identification
+  service_name: "my-service"
+  service_version: "0.1.0"
+  environment: "production"
+  enabled: true
+
+  # Sampling configuration
+  sampling:
+    # Strategies: probabilistic, rate_limit, tail_based, adaptive
+    strategy: probabilistic
+    rate: 0.1  # Sample 10% of traces
+    
+    # Rate limiting (when strategy is rate_limit)
+    max_traces_per_second: 100
+    
+    # Tail-based sampling rules (when strategy is tail_based)
+    tail_based_rules:
+      - name: errors
+        sample_all_errors: true
+      - name: slow_requests
+        latency_threshold: 500ms
+      - name: important_endpoints
+        endpoints:
+          - "/api/payment"
+          - "/api/checkout"
+        sample_rate: 1.0
+      - name: random_sampling
+        rate: 0.01
+
+  # Exporter configuration
+  exporter:
+    type: otlp  # otlp, jaeger, zipkin, stdout
+    endpoint: "http://localhost:4317"
+    protocol: grpc  # grpc or http
+    timeout: 30s
+    compression: gzip
+    
+    # Batching
+    batch_size: 512
+    batch_timeout: 5s
+    max_queue_size: 2048
+    
+    # Retry
+    max_retries: 3
+    retry_delay: 1s
+
+  # Context propagation
+  propagators:
+    - tracecontext  # W3C Trace Context
+    - baggage       # W3C Baggage
+    - b3            # Zipkin B3
+
+  # Instrumentation
+  instrumentation:
+    http:
+      enabled: true
+      capture_headers: true
+      capture_body: false
+      max_body_size: 1024
+    
+    grpc:
+      enabled: true
+      capture_metadata: true
+    
+    database:
+      enabled: true
+      capture_statements: true
+      sanitize_statements: true
+    
+    messaging:
+      enabled: true
+      capture_message_payload: false
+
+  # Resource attributes
+  resource_attributes:
+    deployment.environment: "production"
+    service.namespace: "observability"
+    host.name: "${HOSTNAME}"
+
+# Server configuration (for collector mode)
+server:
+  grpc:
+    port: 4317
+    host: "0.0.0.0"
+  
+  http:
+    port: 4318
+    host: "0.0.0.0"
+
+# Logging
+logging:
+  level: info  # debug, info, warn, error
+  format: json
+  output: stdout

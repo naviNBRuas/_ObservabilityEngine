@@ -1,0 +1,164 @@
+# Log Normalization Configuration
+
+# Input source configuration
+input:
+  type: file  # file, tcp, udp, http, kafka, kinesis
+  path: /var/log/app/*.log
+  format: json  # json, syslog, text
+  
+  # File-specific options
+  follow: true
+  start_position: end  # beginning or end
+  
+  # Network-specific options (tcp/udp)
+  # host: "0.0.0.0"
+  # port: 5140
+  
+  # Buffer configuration
+  buffer_size: 10000
+  batch_size: 100
+
+# Parser configuration
+parser:
+  type: json  # json, syslog, regex, grok, cef
+  
+  # JSON parser options
+  timestamp_field: "@timestamp"
+  message_field: "message"
+  flatten_nested: true
+  max_depth: 5
+  
+  # Syslog parser options
+  # format: rfc5424  # rfc3164 or rfc5424
+  
+  # Regex parser options
+  # pattern: '^(?P<timestamp>\S+) (?P<level>\w+) (?P<message>.*)$'
+  # timestamp_format: "%Y-%m-%d %H:%M:%S"
+
+# Schema enforcement
+schema:
+  required_fields:
+    - timestamp
+    - level
+    - message
+    - service
+  
+  field_types:
+    timestamp: timestamp
+    level: string
+    message: string
+    service: string
+    status_code: int
+    duration_ms: float
+    user_id: string
+  
+  validators:
+    level:
+      allowed_values: ["debug", "info", "warning", "error", "critical"]
+    status_code:
+      min: 100
+      max: 599
+    duration_ms:
+      min: 0
+
+# Transformation pipeline
+transformations:
+  # Rename fields
+  - type: rename
+    from: "log_level"
+    to: "level"
+  
+  - type: rename
+    from: "msg"
+    to: "message"
+  
+  # Type casting
+  - type: cast
+    field: "status_code"
+    to_type: int
+  
+  - type: cast
+    field: "duration_ms"
+    to_type: float
+  
+  # Field masking (PII redaction)
+  - type: mask
+    field: "credit_card"
+    pattern: "\\d{4}-\\d{4}-\\d{4}-\\d{4}"
+    replacement: "****-****-****-****"
+  
+  - type: mask
+    field: "email"
+    pattern: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"
+    replacement: "***@***.***"
+  
+  # Add default values
+  - type: default
+    field: "environment"
+    value: "production"
+  
+  # Normalize timestamps
+  - type: timestamp
+    field: "timestamp"
+    input_format: "ISO8601"
+    output_format: "ISO8601"
+
+# Enrichment
+enrichment:
+  enabled: true
+  
+  # Add static fields
+  static_fields:
+    pipeline: "log-normalization"
+    version: "0.1.0"
+  
+  # GeoIP lookup
+  geoip:
+    enabled: true
+    source_field: "ip_address"
+    target_field: "geo"
+    database: "/usr/share/GeoIP/GeoLite2-City.mmdb"
+  
+  # User agent parsing
+  user_agent:
+    enabled: true
+    source_field: "user_agent"
+    target_field: "ua"
+
+# Output configuration
+output:
+  type: elasticsearch  # elasticsearch, kafka, http, file, stdout
+  
+  # Elasticsearch options
+  endpoint: "http://localhost:9200"
+  index: "logs-normalized-%{+YYYY.MM.dd}"
+  bulk_size: 1000
+  flush_interval: 5s
+  
+  # Kafka options
+  # brokers: ["localhost:9092"]
+  # topic: "logs-normalized"
+  
+  # File options
+  # path: /var/log/normalized/output.json
+  
+  # Connection settings
+  timeout: 30s
+  max_retries: 3
+  retry_delay: 1s
+
+# Monitoring
+monitoring:
+  enabled: true
+  metrics_port: 9090
+  
+  # Metrics to track
+  track_processing_time: true
+  track_error_rate: true
+  track_throughput: true
+
+# Logging
+logging:
+  level: info  # debug, info, warn, error
+  format: json
+  output: stdout

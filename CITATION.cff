@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+type: software
+title: "Observability-Engine: Enterprise-Grade Observability Platform for Complex Distributed Systems"
+
+authors:
+  - family-names: "Ruas"
+    given-names: "Navin B."
+    affiliation: "Independent"
+    email: "founder@nbr.company"
+url: "https://github.com/naviNBRuas/_ObservabilityEngine
+
+repository-code: "https://github.com/naviNBRuas/_ObservabilityEngine"
+repository-artifact: "https://pkg.go.dev/github.com/naviNBRuas/_ObservabilityEngine"
+
+license: MIT
+
+version: "1.0.0"
+date-released: "2026-01-05"
+
+keywords:
+  - observability
+  - monitoring
+  - distributed-tracing
+  - metrics
+  - logs
+  - analytics
+  - anomaly-detection
+  - machine-learning
+  - observability-platform
+  - telemetry
+  - apm
+  - distributed-systems
+  - go
+
+programming-languages:
+  - Go 1.21+
+
+operating-systems:
+  - Linux
+  - macOS
+  - Windows
+
+requires:
+  - label: "Go"
+    version: ">= 1.21"
+
+abstract: |
+  ObservabilityEngine is a comprehensive, enterprise-grade observability platform 
+  designed for modern distributed systems. It provides sophisticated capabilities 
+  across 24 specialized modules covering instrumentation, data processing, 
+  advanced analysis, and operations. Features include adaptive sampling, intelligent 
+  correlation, ML-powered anomaly detection, and full compliance support (SOC2, HIPAA, GDPR).

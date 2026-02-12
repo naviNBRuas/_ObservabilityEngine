@@ -1,0 +1,124 @@
+# Default ownership
+* @navinBRuas
+
+# Add per-path overrides below if needed
+# docs/* @navinBRuas
+# submodule-name/* @owner1 @owner2
+alert-fatigue-reducer/                      @navinBRuas
+alert-fatigue-reducer/**                    @navinBRuas
+
+# Dynamic Sampling
+dynamic-sampling/                           @navinBRuas
+dynamic-sampling/**                         @navinBRuas
+
+# Service Discovery
+service-discovery/                          @navinBRuas
+service-discovery/**                        @navinBRuas
+
+# ===================================================================
+# ANALYSIS & ANOMALY DETECTION MODULES
+# ===================================================================
+# Anomaly Detector
+anomaly-detector/                           @navinBRuas
+anomaly-detector/**                         @navinBRuas
+
+# Correlation Engine
+correlation-engine/                         @navinBRuas
+correlation-engine/**                       @navinBRuas
+
+# Dependency Graph Analyzer
+dependency-graph-analyzer/                  @navinBRuas
+dependency-graph-analyzer/**                @navinBRuas
+
+# Root Cause Analysis
+root-cause-analysis/                        @navinBRuas
+root-cause-analysis/**                      @navinBRuas
+
+# ===================================================================
+# ML-POWERED OBSERVABILITY MODULES
+# ===================================================================
+# ML Observability
+ml-observability/                           @navinBRuas
+ml-observability/**                         @navinBRuas
+
+# Predictive Analytics
+predictive-analytics/                       @navinBRuas
+predictive-analytics/**                     @navinBRuas
+
+# ===================================================================
+# ADVANCED APM & TRACING MODULES
+# ===================================================================
+# APM Tracer
+apm-tracer/                                 @navinBRuas
+apm-tracer/**                               @navinBRuas
+
+# Distributed Tracing Runtime
+tracing-runtime/                            @navinBRuas
+tracing-runtime/**                          @navinBRuas
+
+# ===================================================================
+# ENTERPRISE & OPERATIONS MODULES
+# ===================================================================
+# Compliance & Governance
+compliance-governance/                      @navinBRuas
+compliance-governance/**                    @navinBRuas
+
+# Multi-tenancy
+multi-tenancy/                              @navinBRuas
+multi-tenancy/**                            @navinBRuas
+
+# High Availability
+high-availability/                          @navinBRuas
+high-availability/**                        @navinBRuas
+
+# Cost Optimization
+cost-optimization/                          @navinBRuas
+cost-optimization/**                        @navinBRuas
+
+# Configuration Management
+configuration-management/                   @navinBRuas
+configuration-management/**                 @navinBRuas
+
+# Query Optimization
+query-optimization/                         @navinBRuas
+query-optimization/**                       @navinBRuas
+
+# ===================================================================
+# DOCUMENTATION & EXAMPLES
+# ===================================================================
+docs/                                       @navinBRuas
+docs/**                                     @navinBRuas
+examples/                                   @navinBRuas
+examples/**                                 @navinBRuas
+.github/ISSUE_TEMPLATE/                     @navinBRuas
+.github/PULL_REQUEST_TEMPLATE/              @navinBRuas
+
+# ===================================================================
+# TESTING & CI/CD
+# ===================================================================
+**/test/**                                  @navinBRuas
+**/tests/**                                 @navinBRuas
+**/testing/**                               @navinBRuas
+.github/workflows/                          @navinBRuas
+ci/                                         @navinBRuas
+
+# ===================================================================
+# NOTES & GUIDELINES
+# ===================================================================
+# All code changes, regardless of scope, require review from @navinBRuas
+# For specific modules, additional reviewers may be added as the team grows
+# This ensures consistency with the project's vision and quality standards
+
+# Pattern Syntax:
+# - `*` matches anything except `/`
+# - `**` matches zero or more directories
+# - Path with `/` at end matches a directory
+# - Comments start with `#`
+# - Patterns are case-sensitive
+
+# Example patterns added to future:
+# src/critical-module/        @navinBRuas @maintainer2
+# internal/api/               @navinBRuas @maintainer3
+# pkg/common/                 @navinBRuas
+
+# These can be added as the project scales and more maintainers are added

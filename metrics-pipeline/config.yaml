@@ -1,0 +1,69 @@
+# Metrics Pipeline Configuration
+
+server:
+  port: 8080
+  host: "0.0.0.0"
+  workers: 4
+  read_timeout: 30s
+  write_timeout: 30s
+
+ingestion:
+  # Buffer configuration
+  buffer_size: 100000
+  batch_size: 1000
+  flush_interval: 5s
+  
+  # Backpressure handling
+  max_queue_depth: 500000
+  drop_on_overflow: false
+  
+  # Protocols
+  protocols:
+    - http
+    - grpc
+    - statsd
+
+aggregation:
+  enabled: true
+  window: 10s
+  
+  # Aggregation functions
+  functions:
+    - sum
+    - avg
+    - max
+    - min
+    - count
+    - p50
+    - p95
+    - p99
+  
+  # Pre-aggregation settings
+  pre_aggregate: true
+  cardinality_limit: 10000
+
+storage:
+  # Backend type: prometheus, influxdb, timescaledb, custom
+  backend: prometheus
+  endpoint: "http://localhost:9090"
+  
+  # Connection settings
+  write_timeout: 30s
+  max_retries: 3
+  retry_backoff: 1s
+  
+  # Batching
+  batch_writes: true
+  batch_size: 5000
+
+# Monitoring and health
+monitoring:
+  enabled: true
+  metrics_port: 9090
+  health_check_interval: 10s
+
+# Logging
+logging:
+  level: info  # debug, info, warn, error
+  format: json
+  output: stdout

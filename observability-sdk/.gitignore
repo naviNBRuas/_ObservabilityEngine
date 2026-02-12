@@ -1,0 +1,83 @@
+# Build artifacts
+*.o
+*.a
+*.so
+*.dylib
+
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.so.*
+
+# Test binaries
+*.test
+*.prof
+*.out
+
+# Output of the go coverage tool
+*.cov
+
+# Go workspace file
+go.work
+
+# Dependency directories
+vendor/
+
+# Go mod cache
+go.sum.lock
+
+# IDE specific files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Test coverage
+coverage/
+*.cover
+
+# Build output
+build/
+dist/
+bin/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+logs/
+
+# Data files
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+*.bak
+*.backup
+
+# Runtime artifacts
+*.pid
+*.sock
+
+# Module-specific exclusions
+internal/generated/
+pkg/generated/
+
