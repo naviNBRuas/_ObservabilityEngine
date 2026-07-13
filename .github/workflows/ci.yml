@@ -43,6 +43,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.25"
+      - name: Install eBPF toolchain
+        if: matrix.package == 'ebpf-instrumentation'
+        run: sudo apt-get update && sudo apt-get install -y clang llvm
       - name: Generate eBPF bytecode
         if: matrix.package == 'ebpf-instrumentation'
         working-directory: ${{ matrix.package }}
