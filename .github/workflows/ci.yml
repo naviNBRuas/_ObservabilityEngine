@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-go:
+    name: test (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - alert-fatigue-reducer
+          - anomaly-detector
+          - apm-tracer
+          - cardinality-controller
+          - continuous-profiler
+          - correlation-engine
+          - cost-attribution-engine
+          - dashboard-engine
+          - data-retention-manager
+          - ebpf-instrumentation
+          - incident-manager
+          - infrastructure-monitor
+          - log-normalization
+          - metrics-pipeline
+          - ml-observability
+          - observability-gateway
+          - observability-sdk
+          - query-optimizer
+          - real-user-monitoring
+          - service-catalog
+          - slo-calculator
+          - status-page-generator
+          - synthetic-monitoring
+          - tracing-runtime
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      - name: Generate eBPF bytecode
+        if: matrix.package == 'ebpf-instrumentation'
+        working-directory: ${{ matrix.package }}
+        run: go generate ./...
+      - name: Vet
+        working-directory: ${{ matrix.package }}
+        run: go vet ./...
+      - name: Test
+        working-directory: ${{ matrix.package }}
+        run: go test ./... -v
+      - name: Build
+        working-directory: ${{ matrix.package }}
+        run: go build ./...
