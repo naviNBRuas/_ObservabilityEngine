@@ -30,7 +30,7 @@ ObservabilityEngine provides multiple tiers of support to meet the needs of diff
 
 ### Enterprise Support (Paid)
 
-Contact: founder@nbr.company
+Contact: contact@navinbruas.com
 
 ---
 
@@ -65,7 +65,7 @@ Ideal for: Teams, startups, small-medium businesses using ObservabilityEngine in
 **Included**:
 - Everything in Community tier
 - Priority GitHub issue handling
-- Email support (founder@nbr.company)
+- Email support (contact@navinbruas.com)
 - 1 private Slack channel for team
 - Early access to new releases
 - Architecture reviews (quarterly)
@@ -167,7 +167,7 @@ Ideal for: Large organizations, mission-critical deployments
 
 ### For Professional/Enterprise Support
 
-1. **Email**: founder@nbr.company (include your support tier)
+1. **Email**: contact@navinbruas.com (include your support tier)
 2. **Include**:
    - Support ticket number (if existing)
    - Severity level assessment
@@ -293,7 +293,7 @@ Issue Template:
 - Performance tuning
 - Monitoring setup and validation
 
-Contact: founder@nbr.company
+Contact: contact@navinbruas.com
 
 ---
 
@@ -370,10 +370,10 @@ Contact: founder@nbr.company
 | Channel | Contact | Best For |
 |---------|---------|----------|
 | **GitHub Issues** | https://github.com/observabilityengine/observabilityengine/issues | Bugs, features (free) |
-| **Email** | founder@nbr.company | Support tiers |
-| **Security** | founder@nbr.company | Vulnerabilities |
-| **Enterprise** | founder@nbr.company | Pricing, services |
-| **General** | founder@nbr.company | General inquiries |
+| **Email** | contact@navinbruas.com | Support tiers |
+| **Security** | contact@navinbruas.com | Vulnerabilities |
+| **Enterprise** | contact@navinbruas.com | Pricing, services |
+| **General** | contact@navinbruas.com | General inquiries |
 
 ---
 

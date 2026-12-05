@@ -18,7 +18,7 @@ If you discover a security vulnerability in ObservabilityEngine, **please do not
    - Fill in the vulnerability details
 
 2. **Email**:
-   - founder@nbr.company
+   - contact@navinbruas.com
    - Include detailed information about the vulnerability
    - PGP key available upon request
 
@@ -226,7 +226,7 @@ In case of a security incident:
 1. **Isolate**: Disconnect affected systems if necessary
 2. **Assess**: Determine scope and impact
 3. **Preserve Evidence**: Collect logs and data
-4. **Notify**: Inform founder@nbr.company
+4. **Notify**: Inform contact@navinbruas.com
 5. **Remediate**: Apply patches and fixes
 6. **Review**: Conduct post-incident review
 7. **Document**: Update security procedures
@@ -286,9 +286,9 @@ Latest audit results available to enterprise customers upon request.
 
 ## Contact
 
-- **Email**: founder@nbr.company
+- **Email**: contact@navinbruas.com
 - **GitHub Security Advisory**: https://github.com/observabilityengine/observabilityengine/security/advisories
-- **PGP Key**: Available upon request from founder@nbr.company
+- **PGP Key**: Available upon request from contact@navinbruas.com
 
 ---
 

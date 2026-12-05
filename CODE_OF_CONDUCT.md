@@ -72,7 +72,7 @@ The ObservabilityEngine community takes Code of Conduct violations seriously. Al
 
 If you experience or witness behavior that violates this Code of Conduct, please report it:
 
-- **Email**: founder@nbr.company
+- **Email**: contact@navinbruas.com
 - **GitHub**: Create a private security advisory
 - **Alternative Contact**: See [SECURITY.md](SECURITY.md) for additional contact methods
 
@@ -122,7 +122,7 @@ This Code of Conduct is adapted from:
 - [Kubernetes Community Code of Conduct](https://www.kubernetes.io/community/code-of-conduct/)
 - [Go Community Code of Conduct](https://go.dev/conduct)
 
-For questions about this Code of Conduct, please contact: founder@nbr.company
+For questions about this Code of Conduct, please contact: contact@navinbruas.com
 
 ---
 

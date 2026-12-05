@@ -385,7 +385,7 @@ Many of our dependencies are community projects that welcome contributions:
 
 If we've missed acknowledging someone or something important:
 - File an issue: https://github.com/observabilityengine/observabilityengine/issues
-- Email: founder@nbr.company
+- Email: contact@navinbruas.com
 - Discussions: https://github.com/observabilityengine/observabilityengine/discussions
 
 ---
